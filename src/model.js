@@ -23,6 +23,7 @@ export function normalize(state) {
   if (!validState(state)) throw Error("データ形式が正しくありません。");
   const next = structuredClone(state);
   next.columns = columns(next);
+  next.deletedProjectIds ??= [];
   // Keep existing project IDs so older backups and cloud documents still merge.
   if (!next.projects.length)
     next.projects.push({
@@ -235,6 +236,7 @@ export function validState(s) {
     s.schema !== 2 ||
     !Array.isArray(s.projects) ||
     !Array.isArray(s.tasks) ||
+    (s.deletedProjectIds !== undefined && (!Array.isArray(s.deletedProjectIds) || !s.deletedProjectIds.every(validId))) ||
     s.tasks.length > 10000 ||
     s.projects.length > 200
   )
@@ -338,10 +340,13 @@ export function merge(a, b) {
   };
   a = normalize(a);
   b = normalize(b);
+  const deletedProjectIds = [...new Set([...(a.deletedProjectIds || []), ...(b.deletedProjectIds || [])])];
+  const deletedProjects = new Set(deletedProjectIds);
   const result = {
     schema: 2,
     columns: combine(a.columns, b.columns),
-    projects: combine(a.projects, b.projects),
+    projects: combine(a.projects, b.projects).filter((p) => !deletedProjects.has(p.id)),
+    deletedProjectIds,
     tasks: combine(a.tasks, b.tasks),
   };
   if (!validState(result)) throw Error("統合後のデータが上限を超えています。");
