@@ -461,7 +461,7 @@ function ganttRow(t, check = null) {
  ${!check ? checklistRibbon(t) : ""}<button class="gantt-row-name" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""} title="${esc(title)}${check ? " · " + period : ""}"><span>${esc(title)}</span>${check ? `<small class="gantt-check-period">${period}</small>` : t.archived ? '<small class="gantt-archive-label">アーカイブ済み</small>' : ""}</button>
  ${check ? "" : `<select class="gantt-status-select" data-gantt-status="${t.id}" aria-label="${esc(title)}のステータス">${STATUSES.map((s) => `<option value="${s.id}" ${s.id === t.status ? "selected" : ""}>${esc(statusLabel(s.id))}</option>`).join("")}</select>`}</div>
  <div class="gantt-row ${check ? "subtask-row" : ""}">${w.columns.map((d) => `<span class="gantt-cell ${dateKey() >= d && dateKey() <= addDays(d, w.daysPerColumn - 1) ? "today" : ""} ${ganttUnit === "day" && [0, 6].includes(new Date(d + "T12:00:00").getDay()) ? "weekend" : ""}"></span>`).join("")}
- ${geo?.visible ? `<div class="gantt-bar ${status} ${urgency ? "deadline-" + urgency : ""}" data-bar-task="${t.id}" ${check ? `data-bar-check="${check.id}"` : ""} data-start="${start}" data-end="${end}" style="left:${geo.left}px;width:${geo.width}px" title="${esc(title)} ${period}">${geo.hasStart ? `<button class="gantt-resize start" data-resize="start" ${attrs} aria-label="${esc(title)}の開始日を調整" title="ドラッグまたは左右キーで開始日を調整"></button>` : ""}<button class="gantt-bar-label" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>${esc(title)}</button>${geo.hasEnd ? `<button class="gantt-resize due" data-resize="due" ${attrs} aria-label="${esc(title)}の期限日を調整" title="ドラッグまたは左右キーで期限日を調整"></button>` : ""}</div>` : start ? `<button class="unscheduled" data-gantt-jump="${start}">${period} · この期間へ移動 ${icon("arrow")}</button>` : `<button class="unscheduled" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>期間を設定する ${icon("arrow")}</button>`}</div>`;
+ ${geo?.visible ? `<div class="gantt-bar ${status} ${check ? "check-item" : "progress-" + (t.progress || "ontrack")} ${urgency ? "deadline-" + urgency : ""}" data-bar-task="${t.id}" ${check ? `data-bar-check="${check.id}"` : ""} data-start="${start}" data-end="${end}" style="left:${geo.left}px;width:${geo.width}px" title="${esc(title)} ${period}">${geo.hasStart ? `<button class="gantt-resize start" data-resize="start" ${attrs} aria-label="${esc(title)}の開始日を調整" title="ドラッグまたは左右キーで開始日を調整"></button>` : ""}<button class="gantt-bar-label" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>${esc(title)}</button>${geo.hasEnd ? `<button class="gantt-resize due" data-resize="due" ${attrs} aria-label="${esc(title)}の期限日を調整" title="ドラッグまたは左右キーで期限日を調整"></button>` : ""}</div>` : start ? `<button class="unscheduled" data-gantt-jump="${start}">${period} · この期間へ移動 ${icon("arrow")}</button>` : `<button class="unscheduled" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>期間を設定する ${icon("arrow")}</button>`}</div>`;
 }
 function readChecklistVisibility() {
   try {
@@ -1520,16 +1520,29 @@ function manageProjects() {
   draft = null;
   dirty = false;
   showModal(
-    `<form id="projects-form" class="simple-modal projects-modal"><header><h2>プロジェクト設定</h2><button type="button" class="icon-button" data-close aria-label="閉じる">${icon("close")}</button></header><div class="projects-scroll"><p>名前と色を設定します。カードの色とガントのグループに反映されます。</p>${projects.map((p) => `<div class="project-edit-row" data-project-edit="${p.id}"><label class="field">プロジェクト名<input data-project-name="${p.id}" aria-label="${esc(p.name)}のプロジェクト名" maxlength="100" required value="${esc(p.name)}"></label><label class="field">色<input type="color" data-project-color="${p.id}" aria-label="${esc(p.name)}の色" value="${p.color}"></label></div>`).join("")}<h3>新しいプロジェクト</h3><div class="project-edit-row"><label class="field">新しいプロジェクト名<input id="project-name" maxlength="100" placeholder="例：仕事・旅行"></label><label class="field">色<input type="color" id="project-color" aria-label="新しいプロジェクトの色" value="${COLORS[projects.length % COLORS.length]}"></label></div><p id="project-error" class="form-error" role="alert"></p></div><footer class="project-manager-footer"><button class="button primary" type="submit">プロジェクトを保存</button></footer></form>`,
+    `<form id="projects-form" class="simple-modal projects-modal"><header><h2>プロジェクト設定</h2><button type="button" class="icon-button" data-close aria-label="閉じる">${icon("close")}</button></header><div class="projects-scroll"><p>名前と色を設定します。カードの色とガントのグループに反映されます。</p>${projects.map((p) => `<div class="project-edit-row" data-project-edit="${p.id}"><label class="field">プロジェクト名<input data-project-name="${p.id}" aria-label="${esc(p.name)}のプロジェクト名" maxlength="100" required value="${esc(p.name)}"></label><label class="field">色<input type="color" data-project-color="${p.id}" aria-label="${esc(p.name)}の色" value="${p.color}"></label><button type="button" class="icon-button project-delete" data-delete-project="${p.id}" aria-label="${esc(p.name)}を削除" title="プロジェクトを削除">${icon("trash")}</button></div>`).join("")}<h3>新しいプロジェクト</h3><div class="project-edit-row"><label class="field">新しいプロジェクト名<input id="project-name" maxlength="100" placeholder="例：仕事・旅行"></label><label class="field">色<input type="color" id="project-color" aria-label="新しいプロジェクトの色" value="${COLORS[projects.length % COLORS.length]}"></label></div><p id="project-error" class="form-error" role="alert"></p></div><footer class="project-manager-footer"><button class="button primary" type="submit">プロジェクトを保存</button></footer></form>`,
     "center-modal",
   );
   const form = modal.querySelector("form");
   form.oninput = () => (dirty = true);
   modal.querySelector("[data-close]").onclick = tryClose;
+  form.querySelectorAll("[data-delete-project]").forEach((button) => {
+    button.onclick = () => {
+      const row = button.closest("[data-project-edit]");
+      const projectName = row.querySelector("[data-project-name]").value;
+      if (!confirm(`「${projectName}」を削除しますか？このプロジェクトのタスクは、残る先頭のプロジェクトへ移動します。`)) return;
+      row.remove();
+      dirty = true;
+    };
+  });
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (saving) return;
+    const deleted = projects.filter((p) => !modal.querySelector(`[data-project-edit="${p.id}"]`));
+    const remaining = projects.filter((p) => !deleted.includes(p));
+    const fallbackProjectId = remaining[0]?.id;
     const updates = projects
+      .filter((p) => !deleted.includes(p))
       .map((p) => ({
         id: p.id,
         name: modal.querySelector(`[data-project-name="${p.id}"]`).value.trim(),
@@ -1542,6 +1555,10 @@ function manageProjects() {
     const name = modal.querySelector("#project-name").value.trim();
     const color = modal.querySelector("#project-color").value;
     const error = modal.querySelector("#project-error");
+    if (!remaining.length) {
+      error.textContent = "最後のプロジェクトは削除できません。";
+      return;
+    }
     if (updates.some((p) => !p.name)) {
       error.textContent = "プロジェクト名を入力してください。";
       return;
@@ -1555,6 +1572,15 @@ function manageProjects() {
     saving = true;
     try {
       await mutate((s) => {
+        if (deleted.length && fallbackProjectId) {
+          s.deletedProjectIds = [...new Set([...(s.deletedProjectIds || []), ...deleted.map((p) => p.id)])];
+          for (const task of s.tasks)
+            if (deleted.some((p) => p.id === task.projectId)) {
+              task.projectId = fallbackProjectId;
+              task.updatedAt = Math.max(Date.now(), task.updatedAt + 1);
+            }
+        }
+        s.projects = s.projects.filter((p) => !deleted.some((d) => d.id === p.id));
         for (const value of updates) {
           const p = s.projects.find((p) => p.id === value.id);
           if (p.name !== value.name || p.color !== value.color)
