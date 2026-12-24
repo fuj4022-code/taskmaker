@@ -4926,3 +4926,24 @@ textarea::placeholder {
     max-width: 165px;
   }
 }
+
+
+/* Requested color rules: project identity stays on the board edge; urgency fills the whole card. */
+.task-card[data-project] { border-left: 4px solid var(--project-color); }
+.task-card[data-project]:not(.deadline-soon):not(.deadline-overdue) { background: #fff; }
+.task-card.deadline-soon { background: #fff4d8; border-left-color: var(--project-color); }
+.task-card.deadline-overdue { background: #fde5e0; border-left-color: var(--project-color); }
+.task-card.deadline-soon .card-body,
+.task-card.deadline-overdue .card-body { background: transparent; }
+
+/* Gantt fills show progress; due urgency is carried by the outline. */
+.gantt-bar.progress-ontrack { background: #e6f2e9; color: #386b4b; border-color: #bdd8c4; }
+.gantt-bar.progress-behind { background: #fff0d9; color: #83551a; border-color: #e5c58b; }
+.gantt-bar.progress-ahead { background: #e5edfb; color: #3f5f9a; border-color: #bdccec; }
+.gantt-bar.deadline-soon { border: 2px solid #d49c38; }
+.gantt-bar.deadline-overdue { border: 2px solid #c44b43; }
+.gantt-bar.check-item.deadline-soon { background: #fff0cc; color: #75420b; }
+.gantt-bar.check-item.deadline-overdue { background: #fde1dd; color: #8f2825; }
+.project-edit-row { grid-template-columns: minmax(0, 1fr) 52px 36px; align-items: end; }
+.project-delete { color: #b44e48; margin-bottom: 4px; }
+.project-delete:hover { color: #8f2825; background: #fff0ee; }
