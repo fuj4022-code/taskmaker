@@ -459,7 +459,7 @@ function ganttRow(t, check = null) {
   return `<div class="gantt-title gantt-task ${check ? "gantt-subtask" : ""}" data-row-task="${t.id}" data-archived="${Boolean(t.archived)}" ${check ? `data-row-check="${check.id}"` : ""}>
  ${check ? `<input type="checkbox" class="gantt-check-toggle" data-gantt-check-task="${t.id}" data-gantt-check-id="${check.id}" ${check.done ? "checked" : ""} aria-label="${esc(title)}を完了">` : `<span class="column-status ${status}">${statusIcon(status)}</span>`}
  ${!check ? checklistRibbon(t) : ""}<button class="gantt-row-name" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""} title="${esc(title)}${check ? " · " + period : ""}"><span>${esc(title)}</span>${check ? `<small class="gantt-check-period">${period}</small>` : t.archived ? '<small class="gantt-archive-label">アーカイブ済み</small>' : ""}</button>
- ${check ? "" : `<select class="gantt-status-select" data-gantt-status="${t.id}" aria-label="${esc(title)}のステータス">${STATUSES.map((s) => `<option value="${s.id}" ${s.id === t.status ? "selected" : ""}>${esc(statusLabel(s.id))}</option>`).join("")}</select>`}</div>
+ ${check ? "" : `<div class="gantt-order-actions"><button class="icon-button" data-gantt-move="${t.id}" data-move-direction="-1" aria-label="${esc(title)}を上へ移動">${icon("up")}</button><button class="icon-button" data-gantt-move="${t.id}" data-move-direction="1" aria-label="${esc(title)}を下へ移動">${icon("down")}</button></div><select class="gantt-status-select" data-gantt-status="${t.id}" aria-label="${esc(title)}のステータス">${STATUSES.map((s) => `<option value="${s.id}" ${s.id === t.status ? "selected" : ""}>${esc(statusLabel(s.id))}</option>`).join("")}</select>`}</div>
  <div class="gantt-row ${check ? "subtask-row" : ""}">${w.columns.map((d) => `<span class="gantt-cell ${dateKey() >= d && dateKey() <= addDays(d, w.daysPerColumn - 1) ? "today" : ""} ${ganttUnit === "day" && [0, 6].includes(new Date(d + "T12:00:00").getDay()) ? "weekend" : ""}"></span>`).join("")}
  ${geo?.visible ? `<div class="gantt-bar ${status} ${check ? "check-item" : "progress-" + (t.progress || "ontrack")} ${urgency ? "deadline-" + urgency : ""}" data-bar-task="${t.id}" ${check ? `data-bar-check="${check.id}"` : ""} data-start="${start}" data-end="${end}" style="left:${geo.left}px;width:${geo.width}px" title="${esc(title)} ${period}">${geo.hasStart ? `<button class="gantt-resize start" data-resize="start" ${attrs} aria-label="${esc(title)}の開始日を調整" title="ドラッグまたは左右キーで開始日を調整"></button>` : ""}<button class="gantt-bar-label" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>${esc(title)}</button>${geo.hasEnd ? `<button class="gantt-resize due" data-resize="due" ${attrs} aria-label="${esc(title)}の期限日を調整" title="ドラッグまたは左右キーで期限日を調整"></button>` : ""}</div>` : start ? `<button class="unscheduled" data-gantt-jump="${start}">${period} · この期間へ移動 ${icon("arrow")}</button>` : `<button class="unscheduled" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>期間を設定する ${icon("arrow")}</button>`}</div>`;
 }
@@ -569,7 +569,7 @@ function gantt(list) {
   }
   return `<section class="gantt-section" style="--day-width:${width}px;--timeline-width:${w.columns.length * width}px" data-unit="${ganttUnit}" data-range-start="${w.start}" data-range-end="${w.end}">
  <div class="gantt-tools"><div class="timeline-navigation"><button class="icon-button back" data-gantt-step="-1" aria-label="前の期間">${icon("chevron")}</button><strong class="gantt-visible-period"></strong><button class="icon-button" data-gantt-step="1" aria-label="次の期間">${icon("chevron")}</button><button class="button small" data-action="today">今日</button></div>
- <div class="gantt-controls"><label class="compact-field">グループ<select id="gantt-grouping" aria-label="ガントのグループ"><option value="none" ${ganttGrouping === "none" ? "selected" : ""}>まとめて表示</option><option value="project" ${ganttGrouping === "project" ? "selected" : ""}>プロジェクト別</option></select></label><button class="button small" id="toggle-all-checklists" aria-label="すべてのチェックリストを${allExpanded ? "非表示" : "表示"}" ${pendingTasks.length ? "" : "disabled"} data-show-checklists="${!allExpanded}">${icon("list")}${allExpanded ? "チェックリストを一括で閉じる" : "チェックリストを一括で開く"}</button><label class="compact-field">表示単位<select id="gantt-unit" aria-label="ガントの表示単位"><option value="day" ${ganttUnit === "day" ? "selected" : ""}>日ごと</option><option value="week" ${ganttUnit === "week" ? "selected" : ""}>週ごと</option></select></label><label class="gantt-width">列幅<input type="range" id="day-width" aria-label="ガントの列幅" min="${ganttUnit === "week" ? 56 : 24}" max="${ganttUnit === "week" ? 140 : 80}" step="4" value="${width}"><output id="day-width-value">${width}px</output></label></div></div>
+ <div class="gantt-controls"><label class="gantt-width gantt-width-top">列幅<input type="range" data-day-width-top min="${ganttUnit === "week" ? 56 : 24}" max="${ganttUnit === "week" ? 140 : 80}" step="4" value="${width}" aria-label="上部のガント列幅"></label><label class="compact-field">グループ<select id="gantt-grouping" aria-label="ガントのグループ"><option value="none" ${ganttGrouping === "none" ? "selected" : ""}>まとめて表示</option><option value="project" ${ganttGrouping === "project" ? "selected" : ""}>プロジェクト別</option></select></label><button class="button small" id="toggle-all-checklists" aria-label="すべてのチェックリストを${allExpanded ? "非表示" : "表示"}" ${pendingTasks.length ? "" : "disabled"} data-show-checklists="${!allExpanded}">${icon("list")}${allExpanded ? "チェックリストを一括で閉じる" : "チェックリストを一括で開く"}</button><label class="compact-field">表示単位<select id="gantt-unit" aria-label="ガントの表示単位"><option value="day" ${ganttUnit === "day" ? "selected" : ""}>日ごと</option><option value="week" ${ganttUnit === "week" ? "selected" : ""}>週ごと</option></select></label><label class="gantt-width">列幅<input type="range" id="day-width" aria-label="ガントの列幅" min="${ganttUnit === "week" ? 56 : 24}" max="${ganttUnit === "week" ? 140 : 80}" step="4" value="${width}"><output id="day-width-value">${width}px</output></label></div></div>
  <p class="resize-feedback" role="status">横スクロールで前後の日付へ移動。帯の両端で期間、行の選択欄でステータスを変更できます。</p>
  <div class="gantt-scroll"><div class="gantt-grid"><div class="gantt-title gantt-corner">タスク / チェックリスト</div><div class="gantt-dates"><div class="gantt-months">${groups.map((g) => `<div style="width:${g.count * width}px" data-column-count="${g.count}"><span>${g.key.replace("-", "年")}月</span></div>`).join("")}</div><div class="gantt-date-cells">${w.columns.map((d) => `<div class="gantt-day ${dateKey() >= d && dateKey() <= addDays(d, w.daysPerColumn - 1) ? "today" : ""}">${ganttUnit === "week" ? `<strong>${formatDate(d)}</strong><small>〜${formatDate(addDays(d, 6))}</small>` : `<small>${["日", "月", "火", "水", "木", "金", "土"][new Date(d + "T12:00:00").getDay()]}</small><strong>${Number(d.slice(8))}</strong>`}</div>`).join("")}</div></div>
  ${ganttScheduled(plan.scheduled)}${!plan.scheduled.length ? '<div class="gantt-empty">期間が設定された項目はありません。</div>' : ""}</div></div>${ganttUnscheduled(plan.unscheduled)}</section>`;
@@ -595,6 +595,21 @@ function updateTimelineLabel(scroller) {
 function bindContinuousScroll() {
   const scroller = app.querySelector(".gantt-scroll");
   if (!scroller) return;
+  let pan = null;
+  scroller.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button,input,select,a")) return;
+    pan = { x: e.clientX, left: scroller.scrollLeft };
+    scroller.classList.add("gantt-panning");
+    scroller.setPointerCapture(e.pointerId);
+  });
+  scroller.addEventListener("pointermove", (e) => {
+    if (!pan) return;
+    scroller.scrollLeft = pan.left - (e.clientX - pan.x);
+    e.preventDefault();
+  });
+  const stopPan = () => { pan = null; scroller.classList.remove("gantt-panning"); };
+  scroller.addEventListener("pointerup", stopPan);
+  scroller.addEventListener("pointercancel", stopPan);
   scroller.addEventListener("scroll", () => {
     if (!scroller.isConnected) return;
     timelineSavedScroll = {
@@ -753,6 +768,8 @@ function bindSchedule() {
         dayWidth = Number(width.value);
         localStorage.setItem("taskly-day-width", String(dayWidth));
       }
+      const topWidth = app.querySelector("[data-day-width-top]");
+      if (topWidth) topWidth.value = width.value;
       const currentWidth = columnWidth();
       const section = app.querySelector(".gantt-section");
       section.style.setProperty("--day-width", currentWidth + "px");
@@ -768,6 +785,7 @@ function bindSchedule() {
               Number(g.dataset.columnCount) * currentWidth + "px"),
         );
       app.querySelector("#day-width-value").textContent = currentWidth + "px";
+      if (topWidth) topWidth.value = currentWidth;
       app.querySelectorAll(".gantt-bar").forEach((bar) => {
         const g = ganttGeometry(bar.dataset.start, bar.dataset.end);
         bar.style.left = g.left + "px";
@@ -1026,6 +1044,18 @@ function bind() {
         changeStatus(t.id, next.id);
       }),
   );
+  app.querySelectorAll("[data-gantt-move]").forEach((b) => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const items = orderedTasks(tasks()), i = items.findIndex((t) => t.id === b.dataset.ganttMove), j = i + Number(b.dataset.moveDirection);
+      if (i < 0 || j < 0 || j >= items.length) return;
+      mutate((s) => {
+        const now = Date.now(), left = s.tasks.find((t) => t.id === items[i].id), right = s.tasks.find((t) => t.id === items[j].id);
+        const order = left.boardOrder ?? i; left.boardOrder = right.boardOrder ?? j; right.boardOrder = order;
+        left.updatedAt = Math.max(now, left.updatedAt + 1); right.updatedAt = Math.max(now, right.updatedAt + 1);
+      }).then(() => toast("ガントの順番を保存しました")).catch((err) => toast(err.message));
+    };
+  });
   app.querySelectorAll("[data-move-task]").forEach((b) => {
     b.onclick = (e) => {
       e.stopPropagation();
@@ -1225,7 +1255,7 @@ function openTask(id, status = "todo", date = "", focusCheck = "") {
   }
   dirty = false;
   showModal(
-    `<form id="task-form"><header class="drawer-header"><span>${icon("list")}${id ? "タスクの詳細" : "新しいタスク"}</span><button type="button" class="icon-button" id="close-modal" aria-label="閉じる">${icon("close")}</button></header><div class="drawer-body"><label class="sr-only" for="task-title">タスク名</label><input id="task-title" class="title-input" placeholder="タスク名" maxlength="200" required value="${esc(draft.title)}"><div class="field"><label>ステータス <span>完了すると自動アーカイブ</span></label><div class="status-options">${STATUSES.map((s) => `<button type="button" data-status="${s.id}" class="status-option ${s.id === draft.status ? "selected" : ""} ${s.id}">${statusIcon(s.id)}${esc(statusLabel(s.id))}</button>`).join("")}</div></div><label class="field">プロジェクト<select id="task-project">${projectOptions(draft.projectId)}</select></label><details class="inline-project-create"><summary>新しいプロジェクトを追加</summary><label class="field">新しいプロジェクト名<input id="new-project-name" maxlength="100" placeholder="例：仕事・旅行"></label><label class="field">プロジェクトの色<input type="color" id="new-project-color" value="${COLORS[state.projects.length % COLORS.length]}"></label><p class="fine-print">タスクの保存と一緒に作成します。名前や色は「プロジェクト設定」で変更できます。</p></details><label class="field">進行度<select id="task-progress">${PROGRESS.map((p) => `<option value="${p.id}" ${draft.progress === p.id ? "selected" : ""}>${p.label}</option>`).join("")}</select></label><div class="date-fields"><label class="field">開始日<input type="date" id="task-start" value="${draft.start}" max="9999-12-31"></label><label class="field">期限日<input type="date" id="task-due" value="${draft.due}" max="9999-12-31"></label></div><div class="field"><label for="tag-input">タグ <span>複数追加できます</span></label><div id="draft-tags" class="draft-tags"></div><div class="inline-add"><input id="tag-input" placeholder="タグを入力して Enter" maxlength="30" list="existing-tags"><button type="button" class="button small" id="add-tag">追加</button></div><datalist id="existing-tags">${[...new Set(activeTasks(state).flatMap((t) => t.tags))].map((t) => `<option value="${esc(t)}">`).join("")}</datalist></div><label class="field">メモ<textarea id="task-description" placeholder="補足を入力" maxlength="20000" rows="3">${esc(draft.description)}</textarea></label><div class="field"><label class="section-label">${icon("list")}チェックリスト <span id="check-count"></span></label><div id="draft-checklist"></div><div class="inline-add"><input id="check-input" placeholder="チェック項目を追加…" maxlength="300"><button type="button" class="icon-button bordered" id="add-check" aria-label="チェック項目を追加">${icon("plus")}</button></div></div><div class="field"><label class="section-label">${icon("image")}添付画像 <span>最大8枚・各10MBまで</span></label><div id="draft-images"></div><label class="upload-area">${icon("image")}<strong>画像を選択して添付</strong><span>JPEG・PNG・WebP / 自動で圧縮します</span><input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" multiple></label></div><p id="form-error" class="form-error" role="alert"></p></div><footer class="drawer-footer">${id ? `<button type="button" class="icon-button danger" id="delete-task" aria-label="タスクを削除">${icon("trash")}</button>` : ""}${id && draft.archived ? `<button type="button" class="icon-button" id="archive-task" aria-label="タスクを再開" title="未着手に戻して再開">${icon("arrow")}</button>` : ""}<span class="save-hint">${id ? "変更後は保存してください" : ""}</span><button type="button" class="button" id="cancel-task">キャンセル</button><button type="submit" class="button primary" id="save-task">${id ? "変更を保存" : "タスクを作成"}</button></footer></form>`,
+    `<form id="task-form"><header class="drawer-header"><span>${icon("list")}${id ? "タスクの詳細" : "新しいタスク"}</span><button type="button" class="icon-button" id="close-modal" aria-label="閉じる">${icon("close")}</button></header><div class="drawer-body"><label class="sr-only" for="task-title">タスク名</label><input id="task-title" class="title-input" placeholder="タスク名" maxlength="200" required value="${esc(draft.title)}"><div class="field"><label>ステータス <span>完了すると自動アーカイブ</span></label><div class="status-options">${STATUSES.map((s) => `<button type="button" data-status="${s.id}" class="status-option ${s.id === draft.status ? "selected" : ""} ${s.id}">${statusIcon(s.id)}${esc(statusLabel(s.id))}</button>`).join("")}</div></div><label class="field">プロジェクト<select id="task-project">${projectOptions(draft.projectId)}</select></label><label class="field">進行度<select id="task-progress">${PROGRESS.map((p) => `<option value="${p.id}" ${draft.progress === p.id ? "selected" : ""}>${p.label}</option>`).join("")}</select></label><div class="date-fields"><label class="field">開始日<input type="date" id="task-start" value="${draft.start}" max="9999-12-31"></label><label class="field">期限日<input type="date" id="task-due" value="${draft.due}" max="9999-12-31"></label></div><div class="field"><label for="tag-input">タグ <span>複数追加できます</span></label><div id="draft-tags" class="draft-tags"></div><div class="inline-add"><input id="tag-input" placeholder="タグを入力して Enter" maxlength="30" list="existing-tags"><button type="button" class="button small" id="add-tag">追加</button></div><datalist id="existing-tags">${[...new Set(activeTasks(state).flatMap((t) => t.tags))].map((t) => `<option value="${esc(t)}">`).join("")}</datalist></div><label class="field">メモ<textarea id="task-description" placeholder="補足を入力" maxlength="20000" rows="3">${esc(draft.description)}</textarea></label><div class="field"><label class="section-label">${icon("list")}チェックリスト <span id="check-count"></span></label><div id="draft-checklist"></div><div class="inline-add"><input id="check-input" placeholder="チェック項目を追加…" maxlength="300"><button type="button" class="icon-button bordered" id="add-check" aria-label="チェック項目を追加">${icon("plus")}</button></div></div><div class="field"><label class="section-label">${icon("image")}添付画像 <span>最大8枚・各10MBまで</span></label><div id="draft-images"></div><label class="upload-area">${icon("image")}<strong>画像を選択して添付</strong><span>JPEG・PNG・WebP / 自動で圧縮します</span><input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" multiple></label></div><p id="form-error" class="form-error" role="alert"></p></div><footer class="drawer-footer">${id ? `<button type="button" class="icon-button danger" id="delete-task" aria-label="タスクを削除">${icon("trash")}</button>` : ""}${id && draft.archived ? `<button type="button" class="icon-button" id="archive-task" aria-label="タスクを再開" title="未着手に戻して再開">${icon("arrow")}</button>` : ""}<span class="save-hint">${id ? "変更後は保存してください" : ""}</span><button type="button" class="button" id="cancel-task">キャンセル</button><button type="submit" class="button primary" id="save-task">${id ? "変更を保存" : "タスクを作成"}</button></footer></form>`,
     "task-drawer",
   );
   const form = modal.querySelector("form");
@@ -1314,8 +1344,8 @@ function openTask(id, status = "todo", date = "", focusCheck = "") {
     draft.progress = modal.querySelector("#task-progress").value;
     draft.projectId = modal.querySelector("#task-project").value;
     if (draft.status !== "done") draft.archived = false;
-    draft.start = modal.querySelector("#task-start").value;
     draft.due = modal.querySelector("#task-due").value;
+    draft.start = modal.querySelector("#task-start").value || (draft.due ? dateKey() : "");
     const error = modal.querySelector("#form-error");
     if (!draft.title) {
       error.textContent = "タスク名を入力してください。";
@@ -1332,27 +1362,12 @@ function openTask(id, status = "todo", date = "", focusCheck = "") {
       error.textContent = `チェック項目「${invalidCheck.text}」の期限日は開始日以降にしてください。`;
       return;
     }
-    const projectName = modal.querySelector("#new-project-name").value.trim();
-    if (projectName && state.projects.length >= 200) {
-      error.textContent = "プロジェクトは200個までです。";
-      return;
-    }
-    const project = projectName
-      ? {
-          id: uid(),
-          name: projectName,
-          color: modal.querySelector("#new-project-color").value,
-          updatedAt: Date.now(),
-        }
-      : null;
-    if (project) draft.projectId = project.id;
     draft.updatedAt = Math.max(Date.now(), draft.updatedAt + 1);
     const value = structuredClone(draft);
     saving = true;
     modal.querySelector("#save-task").disabled = true;
     try {
       await mutate((s) => {
-        if (project) s.projects.push(project);
         const i = s.tasks.findIndex((t) => t.id === value.id);
         if (i >= 0) s.tasks[i] = value;
         else s.tasks.unshift(value);
