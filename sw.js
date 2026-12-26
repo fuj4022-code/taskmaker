@@ -1,4 +1,4 @@
-const CACHE = "taskly-v1.1.1";
+const CACHE = "taskly-v1.1.2";
 const FILES = [
   "/",
   "/index.html",
