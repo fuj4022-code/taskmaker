@@ -4947,3 +4947,9 @@ textarea::placeholder {
 .project-edit-row { grid-template-columns: minmax(0, 1fr) 52px 36px; align-items: end; }
 .project-delete { color: #b44e48; margin-bottom: 4px; }
 .project-delete:hover { color: #8f2825; background: #fff0ee; }
+
+.gantt-order-actions { display:inline-flex; gap:0; }
+.gantt-order-actions .icon-button { width:20px; height:22px; padding:2px; }
+.gantt-width-top { margin-right:auto; }
+.gantt-scroll { cursor:grab; touch-action:pan-y; }
+.gantt-scroll.gantt-panning { cursor:grabbing; user-select:none; }
