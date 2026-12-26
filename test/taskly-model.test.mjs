@@ -318,7 +318,7 @@ test("Gantt keeps undated checklist items directly under their task and excludes
   assert.equal(plan.unscheduled.length, 0);
   const closed = ganttPlan([t], () => false);
   assert.equal(closed.scheduled[0].checks.length, 0);
-  assert.equal(closed.unscheduled[0].checks.length, 0);
+  assert.equal(closed.unscheduled.length, 0);
   assert.equal(t.checklist.length, 3);
 });
 
