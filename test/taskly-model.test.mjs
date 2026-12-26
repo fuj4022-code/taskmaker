@@ -286,7 +286,7 @@ test("new completions archive and an explicit status change can reopen without s
     true,
   );
 });
-test("Gantt groups pending periods above and undated items below, excluding completed checklist entries", async () => {
+test("Gantt keeps undated checklist items directly under their task and excludes completed items", async () => {
   const { ganttPlan } = await import("../src/schedule.js");
   const t = initialState().tasks[0];
   t.start = "";
@@ -313,13 +313,9 @@ test("Gantt groups pending periods above and undated items below, excluding comp
   assert.equal(plan.scheduled[0].own, false);
   assert.deepEqual(
     plan.scheduled[0].checks.map((c) => c.id),
-    ["dated"],
+    ["dated", "undated"],
   );
-  assert.deepEqual(
-    plan.unscheduled[0].checks.map((c) => c.id),
-    ["undated"],
-  );
-  assert.equal(plan.unscheduled[0].own, true);
+  assert.equal(plan.unscheduled.length, 0);
   const closed = ganttPlan([t], () => false);
   assert.equal(closed.scheduled[0].checks.length, 0);
   assert.equal(closed.unscheduled[0].checks.length, 0);
