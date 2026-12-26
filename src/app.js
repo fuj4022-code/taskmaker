@@ -456,11 +456,11 @@ function ganttRow(t, check = null) {
   const period = start
     ? `${start.slice(0, 4) !== dateKey().slice(0, 4) ? start.slice(0, 4) + "年 " : ""}${formatDate(start)}〜${end.slice(0, 4) !== start.slice(0, 4) ? end.slice(0, 4) + "年 " : ""}${formatDate(end)}`
     : "期間未設定";
-  return `<div class="gantt-title gantt-task ${check ? "gantt-subtask" : ""}" data-row-task="${t.id}" data-archived="${Boolean(t.archived)}" ${check ? `data-row-check="${check.id}"` : ""}>
+  return `<div class="gantt-title gantt-task ${check ? "gantt-subtask" : ""}" data-row-task="${t.id}" draggable="${check ? "false" : "true"}" data-archived="${Boolean(t.archived)}" ${check ? `data-row-check="${check.id}"` : ""}>
  ${check ? `<input type="checkbox" class="gantt-check-toggle" data-gantt-check-task="${t.id}" data-gantt-check-id="${check.id}" ${check.done ? "checked" : ""} aria-label="${esc(title)}を完了">` : `<span class="column-status ${status}">${statusIcon(status)}</span>`}
  ${!check ? checklistRibbon(t) : ""}<button class="gantt-row-name" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""} title="${esc(title)}${check ? " · " + period : ""}"><span>${esc(title)}</span>${check ? `<small class="gantt-check-period">${period}</small>` : t.archived ? '<small class="gantt-archive-label">アーカイブ済み</small>' : ""}</button>
  ${check ? "" : `<div class="gantt-order-actions"><button class="icon-button" data-gantt-move="${t.id}" data-move-direction="-1" aria-label="${esc(title)}を上へ移動">${icon("up")}</button><button class="icon-button" data-gantt-move="${t.id}" data-move-direction="1" aria-label="${esc(title)}を下へ移動">${icon("down")}</button></div><select class="gantt-status-select" data-gantt-status="${t.id}" aria-label="${esc(title)}のステータス">${STATUSES.map((s) => `<option value="${s.id}" ${s.id === t.status ? "selected" : ""}>${esc(statusLabel(s.id))}</option>`).join("")}</select>`}</div>
- <div class="gantt-row ${check ? "subtask-row" : ""}">${w.columns.map((d) => `<span class="gantt-cell ${dateKey() >= d && dateKey() <= addDays(d, w.daysPerColumn - 1) ? "today" : ""} ${ganttUnit === "day" && [0, 6].includes(new Date(d + "T12:00:00").getDay()) ? "weekend" : ""}"></span>`).join("")}
+ <div class="gantt-row ${check ? "subtask-row" : ""}" data-gantt-row="${t.id}" ${check ? `data-gantt-check-row="${check.id}"` : ""}>${w.columns.map((d) => `<span class="gantt-cell ${dateKey() >= d && dateKey() <= addDays(d, w.daysPerColumn - 1) ? "today" : ""} ${ganttUnit === "day" && [0, 6].includes(new Date(d + "T12:00:00").getDay()) ? "weekend" : ""}"></span>`).join("")}
  ${geo?.visible ? `<div class="gantt-bar ${status} ${check ? "check-item" : "progress-" + (t.progress || "ontrack")} ${urgency ? "deadline-" + urgency : ""}" data-bar-task="${t.id}" ${check ? `data-bar-check="${check.id}"` : ""} data-start="${start}" data-end="${end}" style="left:${geo.left}px;width:${geo.width}px" title="${esc(title)} ${period}">${geo.hasStart ? `<button class="gantt-resize start" data-resize="start" ${attrs} aria-label="${esc(title)}の開始日を調整" title="ドラッグまたは左右キーで開始日を調整"></button>` : ""}<button class="gantt-bar-label" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>${esc(title)}</button>${geo.hasEnd ? `<button class="gantt-resize due" data-resize="due" ${attrs} aria-label="${esc(title)}の期限日を調整" title="ドラッグまたは左右キーで期限日を調整"></button>` : ""}</div>` : start ? `<button class="unscheduled" data-gantt-jump="${start}">${period} · この期間へ移動 ${icon("arrow")}</button>` : `<button class="unscheduled" data-open="${t.id}" ${check ? `data-focus-check="${check.id}"` : ""}>期間を設定する ${icon("arrow")}</button>`}</div>`;
 }
 function readChecklistVisibility() {
@@ -569,7 +569,7 @@ function gantt(list) {
   }
   return `<section class="gantt-section" style="--day-width:${width}px;--timeline-width:${w.columns.length * width}px" data-unit="${ganttUnit}" data-range-start="${w.start}" data-range-end="${w.end}">
  <div class="gantt-tools"><div class="timeline-navigation"><button class="icon-button back" data-gantt-step="-1" aria-label="前の期間">${icon("chevron")}</button><strong class="gantt-visible-period"></strong><button class="icon-button" data-gantt-step="1" aria-label="次の期間">${icon("chevron")}</button><button class="button small" data-action="today">今日</button></div>
- <div class="gantt-controls"><label class="gantt-width gantt-width-top">列幅<input type="range" data-day-width-top min="${ganttUnit === "week" ? 56 : 24}" max="${ganttUnit === "week" ? 140 : 80}" step="4" value="${width}" aria-label="上部のガント列幅"></label><label class="compact-field">グループ<select id="gantt-grouping" aria-label="ガントのグループ"><option value="none" ${ganttGrouping === "none" ? "selected" : ""}>まとめて表示</option><option value="project" ${ganttGrouping === "project" ? "selected" : ""}>プロジェクト別</option></select></label><button class="button small" id="toggle-all-checklists" aria-label="すべてのチェックリストを${allExpanded ? "非表示" : "表示"}" ${pendingTasks.length ? "" : "disabled"} data-show-checklists="${!allExpanded}">${icon("list")}${allExpanded ? "チェックリストを一括で閉じる" : "チェックリストを一括で開く"}</button><label class="compact-field">表示単位<select id="gantt-unit" aria-label="ガントの表示単位"><option value="day" ${ganttUnit === "day" ? "selected" : ""}>日ごと</option><option value="week" ${ganttUnit === "week" ? "selected" : ""}>週ごと</option></select></label><label class="gantt-width">列幅<input type="range" id="day-width" aria-label="ガントの列幅" min="${ganttUnit === "week" ? 56 : 24}" max="${ganttUnit === "week" ? 140 : 80}" step="4" value="${width}"><output id="day-width-value">${width}px</output></label></div></div>
+ <div class="gantt-controls"><label class="compact-field">グループ<select id="gantt-grouping" aria-label="ガントのグループ"><option value="none" ${ganttGrouping === "none" ? "selected" : ""}>まとめて表示</option><option value="project" ${ganttGrouping === "project" ? "selected" : ""}>プロジェクト別</option></select></label><button class="button small" id="toggle-all-checklists" aria-label="すべてのチェックリストを${allExpanded ? "非表示" : "表示"}" ${pendingTasks.length ? "" : "disabled"} data-show-checklists="${!allExpanded}">${icon("list")}${allExpanded ? "チェックリストを一括で閉じる" : "チェックリストを一括で開く"}</button><label class="compact-field">表示単位<select id="gantt-unit" aria-label="ガントの表示単位"><option value="day" ${ganttUnit === "day" ? "selected" : ""}>日ごと</option><option value="week" ${ganttUnit === "week" ? "selected" : ""}>週ごと</option></select></label><label class="gantt-width">列幅<input type="range" id="day-width" aria-label="ガントの列幅" min="${ganttUnit === "week" ? 56 : 24}" max="${ganttUnit === "week" ? 140 : 80}" step="4" value="${width}"><output id="day-width-value">${width}px</output></label></div></div>
  <p class="resize-feedback" role="status">横スクロールで前後の日付へ移動。帯の両端で期間、行の選択欄でステータスを変更できます。</p>
  <div class="gantt-scroll"><div class="gantt-grid"><div class="gantt-title gantt-corner">タスク / チェックリスト</div><div class="gantt-dates"><div class="gantt-months">${groups.map((g) => `<div style="width:${g.count * width}px" data-column-count="${g.count}"><span>${g.key.replace("-", "年")}月</span></div>`).join("")}</div><div class="gantt-date-cells">${w.columns.map((d) => `<div class="gantt-day ${dateKey() >= d && dateKey() <= addDays(d, w.daysPerColumn - 1) ? "today" : ""}">${ganttUnit === "week" ? `<strong>${formatDate(d)}</strong><small>〜${formatDate(addDays(d, 6))}</small>` : `<small>${["日", "月", "火", "水", "木", "金", "土"][new Date(d + "T12:00:00").getDay()]}</small><strong>${Number(d.slice(8))}</strong>`}</div>`).join("")}</div></div>
  ${ganttScheduled(plan.scheduled)}${!plan.scheduled.length ? '<div class="gantt-empty">期間が設定された項目はありません。</div>' : ""}</div></div>${ganttUnscheduled(plan.unscheduled)}</section>`;
@@ -768,8 +768,6 @@ function bindSchedule() {
         dayWidth = Number(width.value);
         localStorage.setItem("taskly-day-width", String(dayWidth));
       }
-      const topWidth = app.querySelector("[data-day-width-top]");
-      if (topWidth) topWidth.value = width.value;
       const currentWidth = columnWidth();
       const section = app.querySelector(".gantt-section");
       section.style.setProperty("--day-width", currentWidth + "px");
@@ -785,7 +783,6 @@ function bindSchedule() {
               Number(g.dataset.columnCount) * currentWidth + "px"),
         );
       app.querySelector("#day-width-value").textContent = currentWidth + "px";
-      if (topWidth) topWidth.value = currentWidth;
       app.querySelectorAll(".gantt-bar").forEach((bar) => {
         const g = ganttGeometry(bar.dataset.start, bar.dataset.end);
         bar.style.left = g.left + "px";
@@ -1044,6 +1041,31 @@ function bind() {
         changeStatus(t.id, next.id);
       }),
   );
+  app.querySelectorAll(".gantt-task[draggable='true']").forEach((row) => {
+    row.ondragstart = (e) => { e.dataTransfer.setData("text/taskly-id", row.dataset.rowTask); e.dataTransfer.effectAllowed = "move"; };
+    row.ondragover = (e) => { if (e.dataTransfer.types.includes("text/taskly-id")) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; } };
+    row.ondrop = (e) => {
+      e.preventDefault(); const from = e.dataTransfer.getData("text/taskly-id"), to = row.dataset.rowTask;
+      if (!from || from === to) return;
+      mutate((s) => {
+        const ids = orderedTasks(tasks()).map((t) => t.id).filter((id) => id !== from);
+        const index = ids.indexOf(to); if (index < 0) return;
+        ids.splice(index, 0, from);
+        const now = Date.now(); ids.forEach((id, i) => { const t = s.tasks.find((x) => x.id === id); if (t) { t.boardOrder = i; t.updatedAt = Math.max(now, t.updatedAt + 1); } });
+      }).then(() => toast("ガントの順番を保存しました")).catch((err) => toast(err.message));
+    };
+  });
+  app.querySelectorAll(".gantt-row[data-gantt-row]").forEach((row) => {
+    row.ondblclick = (e) => {
+      if (row.dataset.ganttCheckRow || e.target.closest("button")) return;
+      const id = row.dataset.ganttRow, task = state.tasks.find((t) => t.id === id);
+      if (!task || task.start || task.due) return;
+      const rect = row.getBoundingClientRect(), date = dateAtOffset(timeline(), e.clientX - rect.left, columnWidth());
+      const last = addDays(date, timeline().daysPerColumn - 1);
+      mutate((s) => { const t = s.tasks.find((x) => x.id === id); t.start = date; t.due = last; t.updatedAt = Math.max(Date.now(), t.updatedAt + 1); })
+        .then(() => toast("開始日と期限日を設定しました")).catch((err) => toast(err.message));
+    };
+  });
   app.querySelectorAll("[data-gantt-move]").forEach((b) => {
     b.onclick = (e) => {
       e.stopPropagation();
