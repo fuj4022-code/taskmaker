@@ -117,8 +117,8 @@ export function ganttPlan(tasks, expanded = () => true) {
       open = expanded(task.id);
     const own = hasSchedule(task);
     if (own || dated.length)
-      scheduled.push({ task, own, checks: open ? dated : [], pending });
-    if (!own || (open && undated.length))
+      scheduled.push({ task, own, checks: open ? pending : [], pending });
+    if (!own)
       unscheduled.push({
         task,
         own: !own,
