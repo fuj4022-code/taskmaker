@@ -4953,3 +4953,7 @@ textarea::placeholder {
 .gantt-width-top { margin-right:auto; }
 .gantt-scroll { cursor:grab; touch-action:pan-y; }
 .gantt-scroll.gantt-panning { cursor:grabbing; user-select:none; }
+
+.gantt-task[draggable="true"] { cursor: grab; }
+.gantt-task[draggable="true"]:active { cursor: grabbing; }
+.gantt-width-top { display:none !important; }
